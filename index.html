@@ -408,13 +408,25 @@
       .boutique__price-tag { font-size: 12px; text-align: center; }
     }
     /* ── LOADING SCREEN ── */
-    .loader { position: fixed; inset: 0; z-index: 9999; background: var(--navy-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform .75s cubic-bezier(.76,0,.24,1), opacity .4s ease; }
+    .loader { position: fixed; inset: 0; z-index: 9999; background: var(--navy-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; transition: transform .75s cubic-bezier(.76,0,.24,1), opacity .4s ease; }
     .loader.hide { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-    .loader__logo { width: 160px; opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s ease; filter: brightness(0) invert(1); }
-    .loader__logo.visible { opacity: 1; transform: translateY(0); }
-    .loader__bar-track { width: 200px; height: 1px; background: rgba(255,255,255,.1); margin-top: 48px; position: relative; }
+    .loader__k-wrap { position: relative; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; }
+    .loader__k { font-size: 88px; font-weight: 900; color: var(--white); letter-spacing: -.06em; line-height: 1; position: relative; z-index: 2; opacity: 0; transform: scale(.85); transition: opacity .5s ease, transform .5s cubic-bezier(.34,1.4,.64,1); }
+    .loader__k.visible { opacity: 1; transform: scale(1); }
+    .loader__orbit { position: absolute; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .loader__orbit--1 { width: 106px; height: 106px; border: 1px solid rgba(255,255,255,.12); animation: orbit-spin 3.2s linear infinite; }
+    .loader__orbit--2 { width: 152px; height: 152px; border: 1px solid rgba(255,255,255,.07); animation: orbit-spin 5.5s linear infinite reverse; }
+    .loader__orbit--3 { width: 198px; height: 198px; border: 1px solid rgba(255,255,255,.04); animation: orbit-spin 8s linear infinite; }
+    .loader__orbit-dot { position: absolute; border-radius: 50%; top: 50%; left: 50%; }
+    .loader__orbit--1 .loader__orbit-dot { width: 7px; height: 7px; background: var(--peach); margin-top: -53px; margin-left: -3.5px; box-shadow: 0 0 10px rgba(247,160,126,.6); }
+    .loader__orbit--2 .loader__orbit-dot { width: 5px; height: 5px; background: var(--blue); margin-top: -76px; margin-left: -2.5px; box-shadow: 0 0 8px rgba(88,130,234,.6); }
+    .loader__orbit--3 .loader__orbit-dot { width: 4px; height: 4px; background: rgba(255,255,255,.45); margin-top: -99px; margin-left: -2px; }
+    @keyframes orbit-spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+    .loader__brand { font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.22); margin-top: 8px; opacity: 0; transition: opacity .5s ease .3s; }
+    .loader__brand.visible { opacity: 1; }
+    .loader__bar-track { width: 120px; height: 1px; background: rgba(255,255,255,.08); margin-top: 40px; position: relative; }
     .loader__bar-fill { position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: var(--peach); transition: width 1.7s cubic-bezier(.25,.46,.45,.94); }
-    .loader__pct { margin-top: 14px; font-size: 11px; font-weight: 700; letter-spacing: .18em; color: rgba(255,255,255,.22); }
+    .loader__pct { margin-top: 12px; font-size: 10px; font-weight: 700; letter-spacing: .18em; color: rgba(255,255,255,.18); }
 
     /* ── CUSTOM CURSOR ── */
     .cursor-dot, .cursor-ring { position: fixed; border-radius: 50%; pointer-events: none; z-index: 99999; transform: translate(-50%, -50%); will-change: left, top; }
@@ -469,7 +481,13 @@
 
   <!-- LOADING SCREEN -->
   <div class="loader" id="loader">
-    <img src="assets/logo.png" alt="Kaizen Media Group" class="loader__logo" id="loaderLogo" />
+    <div class="loader__k-wrap">
+      <div class="loader__orbit loader__orbit--1"><span class="loader__orbit-dot"></span></div>
+      <div class="loader__orbit loader__orbit--2"><span class="loader__orbit-dot"></span></div>
+      <div class="loader__orbit loader__orbit--3"><span class="loader__orbit-dot"></span></div>
+      <div class="loader__k" id="loaderK">K</div>
+    </div>
+    <div class="loader__brand" id="loaderBrand">Kaizen Media Group</div>
     <div class="loader__bar-track">
       <div class="loader__bar-fill" id="loaderFill"></div>
     </div>
@@ -1149,13 +1167,14 @@
     // ── LOADING SCREEN ───────────────────────────────────────
     (function initLoader() {
       const loader   = document.getElementById('loader');
-      const logo     = document.getElementById('loaderLogo');
+      const loaderK  = document.getElementById('loaderK');
+      const loaderBrand = document.getElementById('loaderBrand');
       const fill     = document.getElementById('loaderFill');
       const pctEl    = document.getElementById('loaderPct');
       let pct = 0;
 
       document.body.style.overflow = 'hidden';
-      setTimeout(() => logo.classList.add('visible'), 120);
+      setTimeout(() => { loaderK.classList.add('visible'); loaderBrand.classList.add('visible'); }, 120);
       setTimeout(() => { fill.style.width = '100%'; }, 380);
 
       const tick = setInterval(() => {
